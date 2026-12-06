@@ -67,7 +67,9 @@ python src\run_one.py --mock --text "这次高数又没及格，我是不是特�
 python src\probe.py
 ```
 
-它逐个试三个接口，告诉你哪个通了。**重点看 ASR 那一步有没有打印 `情绪：sad` 之类的标签**——进阶⑤要用这个字段。
+它逐个试三个接口，告诉你哪个通了。注意：`probe.py` 测的是 ASR 的文本结果；
+**系统里真正用来判情绪的是 `qwen3-omni-flash`（见 `src/emotion.py`）**，它直接听音频判断，
+比 ASR 自带的 emotion 字段可靠——后者在低信噪比录音上会稳定返回 sad。
 
 ### 第三步：真实链路
 
@@ -93,13 +95,13 @@ python src\server.py
 
 能做什么：
 
-- **首屏**：蓝底柔和渐变的落地页，磨砂玻璃输入框；输入或录音后淡出，直接进入对话界面
-- **右上角填 Key**：点「Key 未设置」粘贴百炼 Key，可选"记住到本机"；不填也能用离线模拟
-- **三个版本切换**：基线版 / 优化版 / 含语音情绪版，左侧面板点一下即换
-- **双版本对比**：打开开关，同一句话同时跑两版，并排显示，各自可播放
+- **首屏**：白色柔和渐变 + 三块灰色光斑缓慢漂移，标题带解码动画（乱码 → 逐字锁定）；回车或点麦克风后淡入对话界面
+- **对话界面**：悬浮圆角窗口 + 左侧会话历史（按今天 / 昨天 / 日期分组，存在浏览器本地，点开可回看）
+- **填 Key**：首屏右上角或对话界面左下角的「Key 未设置」，粘贴百炼 Key；不填也能用离线模拟
 - **麦克风录音**：点一下开始，再点结束，自动走「听→想→说」
 - **每轮可查证据**：识别文本、情绪标签、分听/想/说三段耗时、提示词指纹（sha1）
 - **断网兜底**：点状态胶囊可在「真实调用 / 离线模拟」间切换，模拟模式回复是预设的
+- **界面只展示一个版本**（优化版）；`baseline` / `optimized` 仍保留在配置里，供批量评测做对照组
 
 几个注意点：
 
@@ -192,7 +194,8 @@ python src\voice_audition.py
   "llm": { "model": "qwen-plus", "temperature": 0.7,
            "reply_text": "……", "reply_chars": 42 },
   "tts": null,
-  "latency_ms": { "asr": 820, "llm": 1430, "tts_synth": 0, "tts_download": 0, "total": 2250 },
+  "latency_ms": { "asr": 820, "emotion": 690, "llm": 1430,
+                  "tts_synth": 0, "tts_download": 0, "total": 2250 },
   "meta": { "category": "学业挫败", "note": "习得性无助" },
   "error": null
 }
@@ -251,7 +254,7 @@ python src\voice_audition.py
 |---|---|
 | `HTTP 401` | Key 错或没读到：确认 `.env` 在**项目根目录**、没有多余空格和引号 |
 | `HTTP 400` + `Model not exist` | 地域选错了：控制台必须选「华北2（北京）」 |
-| 体检时 ASR 通了但没情绪标签 | 换回原生协议：`transcribe(..., protocol="native")`；代码默认就是 native 优先 |
+| 情绪标签一直是 sad | 别用 ASR 自带的 emotion 字段（实测会退化），系统的情绪走 `src/emotion.py` 的 `qwen3-omni-flash` |
 | `RuntimeError: 没有可用的录音方式` | 声音设置里没选到麦克风；或改用系统录音机录好放进 `audio/input` 直接 `--audio` |
 | 中文显示成乱码 | 终端编码问题：先执行 `chcp 65001`，或用 Windows Terminal |
 | 音频超过 10MB | 说话太长，控制在 60 秒内；或降采样 |
@@ -270,7 +273,8 @@ python src\voice_audition.py
 │   ├─ optimized.txt     实验组：成员3 v2 + 五条修订（规则 3/8/10，新增 15/16）
 │   └─ optimized_v2_original.txt  成员3 原始 v2，留作溯源与对比
 ├─ src\
-│   ├─ asr.py            听：音频 -> 文本 + 情绪
+│   ├─ asr.py            听：音频 -> 文本
+│   ├─ emotion.py        情绪：多模态模型直接听音频判断
 │   ├─ llm.py            想：文本 -> 回复
 │   ├─ tts.py            说：回复 -> 音频
 │   ├─ pipeline.py       串联 + 落 JSONL（核心）
@@ -305,7 +309,7 @@ python src\voice_audition.py
 - [ ] 平台启动后右上角显示「Key 未设置」，填入 Key 后变成「Key 已设置」并自动切到真实调用
 - [ ] 填错格式的 Key 会被拒绝并提示；清除 Key 后回到离线模拟
 - [ ] `probe.py` 三项全 OK（重点看 ASR 有没有情绪标签）
-- [ ] `python src\server.py` 后浏览器能打开平台，示例句子可点、对比开关有效
+- [ ] 浏览器能打开平台；首屏回车能进入对话界面，左侧历史能记录并按日期分组
 - [ ] 平台上录音能出结果；录到静音时会提示而不是送出乱码
 - [ ] `run_one --record --mode both --play` 现场能说能听
 - [ ] `run_batch --testset testset\testset_v2_30.csv` 跑完 60 条无失败
