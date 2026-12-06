@@ -183,7 +183,8 @@ python src\voice_audition.py
     "source": "audio",
     "asr_text": "我复习了好几天了，还是感觉什么都不会",
     "asr_emotion": "sad",
-    "asr_protocol": "native"
+    "audio_emotion": "happy",
+    "emotion_source": "omni"
   },
   "prompt": { "file": "prompts/optimized.txt", "sha1": "9f2c1d3a7b04",
               "inject_emotion": false, "voice": "Cherry" },
@@ -205,7 +206,8 @@ python src\voice_audition.py
 |---|---|---|
 | `prompt.sha1` | 全组 | 报告里没法证明"两版只差提示词"，公平性只能靠嘴说 |
 | `mode` | 成员 4 | 没法自动配对生成盲评表 |
-| `input.asr_emotion` | 成员 3（进阶⑤） | 想按语气调整回应，但没有语气数据 |
+| `input.audio_emotion` | 成员 3（进阶⑤） | 想按语气调整回应，但没有语气数据 |
+| `input.asr_emotion` | 对照组证据 | ASR 自带的情绪标签；实测在低信噪比录音上会退化成常数（总返回 sad），只作为"为什么弃用它"的对照保留 |
 | `latency_ms` 分四段 | 成员 5 | 只能画一根总耗时的柱子，答辩被问"为什么慢"答不上 |
 | `error` | 成员 4 | 一条失败就整批重跑 |
 

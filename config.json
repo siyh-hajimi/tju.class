@@ -3,6 +3,7 @@
   "user_persona": "大一大二学生，临近考试，担心挂科",
   "models": {
     "asr": "qwen3-asr-flash",
+    "emotion": "qwen3-omni-flash",
     "llm": "qwen-plus",
     "tts": "qwen3-tts-flash"
   },

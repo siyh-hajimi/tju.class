@@ -9,12 +9,15 @@
 """
 import json
 import os
+import re
+import threading
 import time
 from datetime import datetime
 from pathlib import Path
 
 import asr
 import config as appconfig
+import emotion as emotion_mod
 import llm
 import tts
 
@@ -38,6 +41,20 @@ def play_audio(path):
             print("  音频已生成：%s" % path)
     except Exception as e:
         print("  播放失败（不影响流程）：%s；文件在 %s" % (e, path))
+
+
+def clean_for_tts(text):
+    """去掉不该成为停顿的东西，再交给语音合成。
+
+    模型很爱在句子之间输出换行，TTS 会把每个换行读成一次停顿，听上去就是
+    "一句一断"的机器味。中文本来就不靠换行表达，直接连起来更自然。
+    """
+    t = text.replace("\r", "")
+    t = re.sub(r"\*\*(.+?)\*\*", r"\1", t)          # 去 markdown 粗体
+    t = re.sub(r"^\s*[-*•·]\s*", "", t, flags=re.M)  # 去行首列表符号
+    t = re.sub(r"[ \t]+", " ", t)
+    t = re.sub(r"\s*\n+\s*", "", t)                  # 换行直接吃掉
+    return t.strip().strip('"“”').strip()
 
 
 class Pipeline:
@@ -90,16 +107,37 @@ class Pipeline:
         )
 
     def listen(self, audio_path):
-        """只做识别。对比演示时先用它识别一次，两版共用同一段识别结果，
-        避免"两版输入其实不一样"这种自己给自己挖的坑。"""
+        """识别 + 情绪判断。两件事并行发出，总耗时约等于较慢的那个。
+
+        情绪用多模态模型直接听音频（emotion.py），而不是 ASR 自带的
+        emotion 字段——后者在低信噪比的录音上会退化成常数。
+        """
         if self.mock:
             self._mock_idx += 1
-            return asr.transcribe_mock(audio_path, self._mock_idx - 1)
+            res = asr.transcribe_mock(audio_path, self._mock_idx - 1)
+            res["audio_emotion"] = emotion_mod.judge_mock(self._mock_idx - 1)
+            return res
+
         if not self.key:
             raise RuntimeError(
                 "没读到 DASHSCOPE_API_KEY：请在项目根目录建 .env，或先加 --mock"
             )
-        return asr.transcribe(audio_path, self.cfg, self.key)
+
+        box = {}
+
+        def _judge():
+            try:
+                box["r"] = emotion_mod.judge(audio_path, self.cfg, self.key)
+            except Exception as e:  # 情绪判断失败不该拖垮整条链路
+                box["err"] = str(e)
+
+        th = threading.Thread(target=_judge, daemon=True)
+        th.start()
+        res = asr.transcribe(audio_path, self.cfg, self.key)
+        th.join(timeout=90)
+        res["audio_emotion"] = box.get("r")
+        res["audio_emotion_error"] = box.get("err")
+        return res
 
     # ------------------------------------------------------------ 主流程
     def run_turn(
@@ -170,13 +208,22 @@ class Pipeline:
                     audio_path = str(audio_path)
                     res = self.listen(audio_path)
                 user_text = res["text"]
-                emotion = res["emotion"]
-                asr_ms = res["latency_ms"]
+                emo_res = res.get("audio_emotion") or {}
+                audio_emotion = emo_res.get("label")
+                # 多模态模型听的结论优先；它失败时退回 ASR 自带的标签
+                emotion = audio_emotion or res.get("emotion")
+                emo_ms = emo_res.get("latency_ms") or 0
+                asr_ms = max(res.get("latency_ms") or 0, emo_ms)  # 两者并行
                 record["input"] = {
                     "source": "audio",
                     "audio_path": audio_path,
                     "asr_text": user_text,
-                    "asr_emotion": emotion,
+                    "asr_emotion": res.get("emotion"),
+                    "audio_emotion": audio_emotion,
+                    "audio_emotion_zh": emo_res.get("label_zh"),
+                    "audio_emotion_raw": emo_res.get("raw"),
+                    "emotion_source": "omni" if audio_emotion else ("asr" if res.get("emotion") else None),
+                    "emotion_latency_ms": emo_ms,
                     "asr_language": res.get("language"),
                     "asr_protocol": res.get("protocol"),
                 }
@@ -203,12 +250,15 @@ class Pipeline:
             if do_tts and reply["text"]:
                 out_path = self._tts_out_path(item_id, mode, turn)
                 voice = self.profile(mode).get("voice", "Cherry")
+                # 去掉模型爱加的换行：TTS 会把每个换行读成一次停顿
+                tts_text = clean_for_tts(reply["text"])
                 if self.mock:
-                    tts_res = tts.synthesize_mock(reply["text"], out_path, voice)
+                    tts_res = tts.synthesize_mock(tts_text, out_path, voice)
                 else:
                     tts_res = tts.synthesize(
-                        reply["text"], self.cfg, self.key, out_path, voice
+                        tts_text, self.cfg, self.key, out_path, voice
                     )
+                tts_res["tts_text"] = tts_text
                 record["tts"] = tts_res
                 tts_ms = (tts_res.get("latency_synth_ms") or 0) + (
                     tts_res.get("latency_download_ms") or 0
@@ -218,6 +268,7 @@ class Pipeline:
 
             record["latency_ms"] = {
                 "asr": asr_ms,
+                "emotion": (record["input"].get("emotion_latency_ms") or 0),
                 "llm": reply.get("latency_ms") or 0,
                 "tts_synth": (record["tts"] or {}).get("latency_synth_ms") or 0,
                 "tts_download": (record["tts"] or {}).get("latency_download_ms") or 0,

@@ -187,6 +187,7 @@ function renderConfig() {
   const rows = [
     ["场景", s.scenario],
     ["识别", s.models.asr],
+    ["情绪", s.models.emotion || "qwen3-omni-flash"],
     ["对话", s.models.llm],
     ["合成", s.models.tts],
     ["temperature", s.temperature],
@@ -198,10 +199,17 @@ function renderConfig() {
 }
 
 function asrLine(r) {
-  const emo = r.emotion
-    ? '<span class="emo">' + escapeHtml(r.emotion) +
-      (r.emotion_zh ? " " + escapeHtml(r.emotion_zh) : "") + "</span>"
-    : '<span class="emo is-none">无情绪标签</span>';
+  let emo;
+  if (r.emotion) {
+    const tip = r.asr_emotion && r.asr_emotion !== r.emotion
+      ? "多模态模型听音频判断；ASR 自带标签为 " + r.asr_emotion + "（已弃用）"
+      : "情绪由多模态模型听音频判断";
+    emo = '<span class="emo" title="' + escapeHtml(tip) + '">' +
+      escapeHtml(r.emotion) +
+      (r.emotion_zh ? " " + escapeHtml(r.emotion_zh) : "") + "</span>";
+  } else {
+    emo = '<span class="emo is-none">无情绪标签</span>';
+  }
   return (
     '<div class="asr">听到 <b>' + escapeHtml(r.asr_text || "—") + "</b> " + emo + "</div>"
   );
