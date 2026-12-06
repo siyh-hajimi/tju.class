@@ -6,8 +6,9 @@
 <title>高情商语音对话 · 考前焦虑疏导</title>
 <link rel="stylesheet" href="/static/style.css" />
 </head>
-<body>
+<body class="is-landing">
 
+<div class="app-shell" id="app">
 <header class="topbar">
   <div class="brand">
     <div class="logo" aria-hidden="true">
@@ -111,6 +112,98 @@
     </div>
   </section>
 </main>
+</div><!-- /#app -->
+
+<section class="hero-landing" id="heroLanding">
+  <div class="hero-bg" aria-hidden="true">
+    <span class="hero-aurora hero-aurora-a"></span>
+    <span class="hero-aurora hero-aurora-b"></span>
+    <svg class="hero-swoosh" viewBox="0 0 1440 1000" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="swooshGrad" x1="0" y1="0" x2="1" y2="0.6">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+          <stop offset="45%" stop-color="#ffffff" stop-opacity="0.75" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+        </linearGradient>
+        <filter id="swooshBlur" x="-20%" y="-40%" width="140%" height="180%">
+          <feGaussianBlur stdDeviation="26" />
+        </filter>
+      </defs>
+      <path d="M-160,880 C 240,700 430,470 720,300 S 1240,120 1620,40"
+            fill="none" stroke="url(#swooshGrad)" stroke-width="74"
+            filter="url(#swooshBlur)" />
+    </svg>
+  </div>
+
+  <header class="hero-nav">
+    <div class="hero-brand">
+      <span class="hero-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 12v1.5a8 8 0 0 0 16 0V12" />
+          <rect x="9" y="3" width="6" height="11" rx="3" />
+        </svg>
+      </span>
+      <b>听说</b>
+    </div>
+    <nav class="hero-links">
+      <span>考前焦虑疏导</span>
+      <span>听 → 想 → 说</span>
+      <span>双版本对比</span>
+    </nav>
+    <button class="hero-key" id="heroKey" title="填写百炼 API Key">Key 未设置</button>
+    <button class="hero-cta" id="heroCta">
+      开始对话
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 17L17 7M9 7h8v8" />
+      </svg>
+    </button>
+  </header>
+
+  <div class="hero-main">
+    <div class="hero-badge">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2l1.9 5.6L19.5 9l-4.3 3.4L16.6 18 12 14.8 7.4 18l1.4-5.6L4.5 9l5.6-1.4z" />
+      </svg>
+      先接住情绪，再处理事情
+    </div>
+
+    <h1 class="hero-title">
+      说出来<span class="hero-orb" aria-hidden="true"></span>就不那么重了<br />
+      我在这儿，慢慢听。
+    </h1>
+
+    <p class="hero-sub">听得懂语气，也接得住情绪 —— 考前焦虑陪伴</p>
+
+    <div class="hero-chips" id="heroChips">
+      <button type="button" class="chip" data-text="这次高数又没及格，我是不是特别没用">考前焦虑</button>
+      <button type="button" class="chip" data-text="明天就考试了，我一个字都没看进去">学不进去</button>
+      <button type="button" class="chip" data-text="我没事，就是有点累">只想说说话</button>
+      <button type="button" class="chip" data-text="室友都复习完了，就我还在原地踏步">比不过别人</button>
+    </div>
+
+    <form class="hero-box" id="heroForm" autocomplete="off">
+      <div class="hero-box-row">
+        <button type="button" class="hero-icon" id="heroMic" title="点一下开始录音，再点结束">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <rect x="9" y="3" width="6" height="11" rx="3" />
+            <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7" />
+          </svg>
+        </button>
+        <input id="heroInput" type="text" placeholder="说点什么…" autocomplete="off" spellcheck="false" />
+        <button type="submit" class="hero-send" title="回车发送">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19V5M6 11l6-6 6 6" />
+          </svg>
+        </button>
+      </div>
+      <div class="hero-hint" id="heroHint"></div>
+    </form>
+
+    <div class="hero-foot">
+      <span>听到情绪</span><i></i><span>先接住再回应</span><i></i><span>约 3 秒出声</span>
+    </div>
+  </div>
+</section>
 
 <div class="toast" id="toast"></div>
 

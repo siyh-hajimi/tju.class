@@ -110,6 +110,16 @@ function renderKeyBtn() {
   btn.title = s.has_key
     ? "已填 Key（" + (s.key_hint || "") + "），点此更换"
     : "点此填写百炼 API Key";
+
+  // 首屏也有一个入口，两处状态保持一致
+  const hero = $("heroKey");
+  if (hero) {
+    hero.textContent = s.has_key ? "Key 已设置" : "Key 未设置";
+    hero.classList.toggle("is-warn", !s.has_key);
+    hero.title = s.has_key
+      ? "已填 Key（" + (s.key_hint || "") + "），点此更换"
+      : "点此填写百炼 API Key";
+  }
 }
 
 /* ---------------------------------------------------------- API Key */
@@ -440,6 +450,85 @@ async function toggleMic() {
   }
 }
 
+/* ---------------------------------------------------------- 首屏 */
+const HERO = { recording: false, timer: null, start: 0, leaving: false };
+
+function setHeroHint(text) {
+  const h = $("heroHint");
+  if (!h) return;
+  h.textContent = text || "";
+  h.classList.toggle("show", !!text);
+}
+
+function heroEnter(payload) {
+  if (HERO.leaving) return;
+  HERO.leaving = true;
+  const hero = $("heroLanding");
+  hero.classList.add("is-leaving");
+  // 立刻开始淡入对话界面，形成交叉淡化；请求也立刻发出，不等动画
+  document.body.classList.remove("is-landing");
+  submit(payload);
+  setTimeout(() => {
+    hero.hidden = true;
+  }, 420);
+}
+
+function heroSubmit() {
+  const v = $("heroInput").value.trim();
+  if (!v) {
+    $("heroInput").focus();
+    return;
+  }
+  heroEnter({ text: v });
+}
+
+async function heroMicClick() {
+  const btn = $("heroMic");
+  if (!HERO.recording) {
+    try {
+      await api("/api/record/start", {});
+      HERO.recording = true;
+      btn.classList.add("recording");
+      HERO.start = Date.now();
+      HERO.timer = setInterval(() => {
+        const s = ((Date.now() - HERO.start) / 1000).toFixed(1);
+        setHeroHint("正在录音 " + s + "s —— 再点一次结束");
+      }, 100);
+      setHeroHint("正在录音 0.0s —— 再点一次结束");
+    } catch (e) {
+      toast("麦克风启动失败：" + e.message);
+    }
+    return;
+  }
+  clearInterval(HERO.timer);
+  HERO.recording = false;
+  btn.classList.remove("recording");
+  setHeroHint("");
+  try {
+    const r = await api("/api/record/stop", {});
+    heroEnter({ audio_path: r.audio_path });
+  } catch (e) {
+    toast("录音失败：" + e.message);
+  }
+}
+
+function bindHero() {
+  $("heroForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    heroSubmit();
+  });
+  $("heroCta").onclick = () => $("heroInput").focus();
+  $("heroKey").onclick = openKeyModal;
+  $("heroMic").onclick = heroMicClick;
+  $("heroChips").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    $("heroInput").value = chip.dataset.text || chip.textContent.trim();
+    heroSubmit();
+  });
+  $("heroInput").focus();
+}
+
 /* ---------------------------------------------------------- 初始化 */
 function bind() {
   $("sendBtn").onclick = () => {
@@ -537,6 +626,7 @@ function bind() {
   fillSamples();
   STATE.welcomeHTML = $("chat").innerHTML; // 连示例句子一起存，清空后能还原
   bind();
+  bindHero();
 
   try {
     STATE.status = await api("/api/status");
