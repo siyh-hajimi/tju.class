@@ -1,0 +1,9 @@
+# 密钥与产出，一律不进版本库 / 不打包提交
+.env
+runs/
+audio/
+eval/
+*.pyc
+__pycache__/
+*.log
+.DS_Store

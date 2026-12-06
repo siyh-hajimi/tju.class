@@ -1,0 +1,3 @@
+# 保证克隆下来后批处理仍是 CRLF（cmd 需要），其余按平台自动
+*.bat text eol=crlf
+* text=auto

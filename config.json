@@ -1,0 +1,45 @@
+{
+  "scenario": "考前焦虑疏导",
+  "user_persona": "大一大二学生，临近考试，担心挂科",
+  "models": {
+    "asr": "qwen3-asr-flash",
+    "llm": "qwen-plus",
+    "tts": "qwen3-tts-flash"
+  },
+  "endpoints": {
+    "dashscope": "https://dashscope.aliyuncs.com/api/v1",
+    "openai": "https://dashscope.aliyuncs.com/compatible-mode/v1"
+  },
+  "llm": {
+    "temperature": 0.7,
+    "max_tokens": 300,
+    "history_turns": 6
+  },
+  "tts": {
+    "language_type": "Chinese"
+  },
+  "eval": {
+    "dimensions": ["接住情绪", "不说教", "弄清需求", "建议得当", "口语可朗读"],
+    "scale": 5
+  },
+  "profiles": {
+    "baseline": {
+      "desc": "对照组：默认提示词（定版后不许再改）",
+      "prompt": "prompts/baseline.txt",
+      "voice": "Cherry",
+      "inject_emotion": false
+    },
+    "optimized": {
+      "desc": "实验组：成员3 回复规则 v2（意图分流+安全边界）",
+      "prompt": "prompts/optimized.txt",
+      "voice": "Cherry",
+      "inject_emotion": false
+    },
+    "optimized_emo": {
+      "desc": "进阶⑤实验组：与 optimized 只差一项——附带【语音情绪】线索",
+      "prompt": "prompts/optimized.txt",
+      "voice": "Cherry",
+      "inject_emotion": true
+    }
+  }
+}
