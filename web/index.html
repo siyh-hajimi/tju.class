@@ -8,110 +8,112 @@
 </head>
 <body class="is-landing">
 
-<div class="app-shell" id="app">
-<header class="topbar">
-  <div class="brand">
-    <div class="logo" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <path d="M4 12v2a8 8 0 0 0 16 0v-2" />
-        <rect x="9" y="3" width="6" height="11" rx="3" />
-        <path d="M12 19v3" />
-      </svg>
+<div class="app-window" id="app">
+  <aside class="side">
+    <div class="side-head">
+      <span class="side-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 12v1.5a8 8 0 0 0 16 0V12" />
+          <rect x="9" y="3" width="6" height="11" rx="3" />
+        </svg>
+      </span>
+      <b>听说</b>
     </div>
-    <div class="brand-text">
-      <h1>高情商语音对话</h1>
-      <p>考前焦虑疏导 · 听 → 想 → 说</p>
-    </div>
-  </div>
-  <div class="top-right">
-    <button class="pill key-pill" id="keyBtn" title="填写百炼 API Key">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="8" cy="8" r="4" /><path d="M11 11l8 8M17 17l2-2M14 14l2-2" />
-      </svg>
-      <span id="keyText">Key 未设置</span>
-    </button>
-    <button class="pill" id="statusPill" title="点击切换 真实 / 离线模拟（演示翻车兜底）">
-      <i class="dot"></i><span id="statusText">连接中…</span>
-    </button>
-    <button class="icon-btn" id="themeBtn" title="切换深浅色">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-        <circle cx="12" cy="12" r="4.2" />
-        <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" />
-      </svg>
-    </button>
-  </div>
-</header>
 
-<main class="layout">
-  <aside class="sidebar">
-    <section class="panel">
-      <h2>回复版本</h2>
-      <div class="mode-list" id="modeList"></div>
-      <label class="switch-row">
-        <span>
-          <b>双版本对比</b>
-          <small>同一句话跑两遍，看差别</small>
-        </span>
-        <input type="checkbox" id="compareToggle" />
-        <i class="track"><i class="knob"></i></i>
-      </label>
-    </section>
+    <button class="new-chat" id="newChat">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2l1.9 5.6L19.5 9l-4.3 3.4L16.6 18 12 14.8 7.4 18l1.4-5.6L4.5 9l5.6-1.4z"/>
+      </svg>
+      开始新的对话
+    </button>
 
-    <section class="panel">
-      <h2>本轮耗时</h2>
-      <div class="lat-empty" id="latEmpty">还没有对话</div>
-      <div id="latBody" hidden>
-        <div class="lat-bar" id="latBar">
-          <span class="seg seg-asr"></span>
-          <span class="seg seg-llm"></span>
-          <span class="seg seg-tts"></span>
+    <div class="history" id="history"></div>
+
+    <div class="side-foot">
+      <div class="mini">
+        <h3>本轮耗时</h3>
+        <div class="lat-empty" id="latEmpty">还没有对话</div>
+        <div id="latBody" hidden>
+          <div class="lat-bar" id="latBar">
+            <span class="seg seg-asr"></span>
+            <span class="seg seg-llm"></span>
+            <span class="seg seg-tts"></span>
+          </div>
+          <ul class="lat-legend" id="latLegend"></ul>
         </div>
-        <ul class="lat-legend" id="latLegend"></ul>
       </div>
-    </section>
-
-    <section class="panel">
-      <h2>当前配置</h2>
-      <dl class="kv" id="configList"></dl>
-    </section>
-
-    <button class="ghost-btn" id="resetBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-        <path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13" />
-      </svg>
-      清空对话
-    </button>
+      <details class="more">
+        <summary>运行配置</summary>
+        <dl class="kv" id="configList"></dl>
+        <div class="mode-list" id="modeList"></div>
+        <label class="hidden-compare"><input type="checkbox" id="compareToggle" /></label>
+      </details>
+      <div class="side-actions">
+        <button class="side-btn" id="keyBtn" title="填写百炼 API Key">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="8" r="4" /><path d="M11 11l8 8M17 17l2-2M14 14l2-2" />
+          </svg>
+          <span id="keyText">Key 未设置</span>
+        </button>
+        <button class="side-btn icon" id="themeBtn" title="切换深浅色">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.2" />
+            <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" />
+          </svg>
+        </button>
+      </div>
+    </div>
   </aside>
 
-  <section class="chat-panel">
+  <main class="main">
+    <header class="main-head">
+      <button class="pill" id="statusPill" title="点击切换 真实 / 离线模拟">
+        <i class="dot"></i><span id="statusText">连接中…</span>
+      </button>
+      <nav class="head-nav">
+        <span>考前焦虑疏导</span>
+        <span>听 → 想 → 说</span>
+        <span>双版本对比</span>
+      </nav>
+      <button class="btn-dark" id="resetBtn">清空对话</button>
+    </header>
+
     <div class="chat" id="chat">
       <div class="welcome" id="welcome">
-        <div class="welcome-badge">先接住情绪，再处理事情</div>
-        <h2>说句话，看看它怎么回你</h2>
-        <p>点一句现成的，或者点左下角的麦克风说句话，看看它怎么接住你。</p>
+        <h2 class="wtitle"><span class="worb" aria-hidden="true"></span>听得懂语气，也接得住情绪</h2>
+        <p class="wsub">先接住情绪，再处理事情 —— 考前焦虑陪伴</p>
         <div class="samples" id="samples"></div>
       </div>
     </div>
 
-    <div class="composer">
-      <button class="mic" id="micBtn" title="点击开始录音，再点结束">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <rect x="9" y="3" width="6" height="11" rx="3" />
-          <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7" />
-        </svg>
-      </button>
-      <div class="input-wrap">
-        <textarea id="input" rows="1" placeholder="说点什么……（Enter 发送，Shift + Enter 换行）"></textarea>
-        <span class="hint" id="hint"></span>
+    <div class="composer-wrap">
+      <div class="composer-card">
+        <div class="ctip">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l1.9 5.6L19.5 9l-4.3 3.4L16.6 18 12 14.8 7.4 18l1.4-5.6L4.5 9l5.6-1.4z"/>
+          </svg>
+          规则 v2 + 语音情绪
+        </div>
+        <textarea id="input" rows="2" placeholder="说说今天怎么了……（Enter 发送，Shift + Enter 换行）"></textarea>
+        <div class="cactions">
+          <button class="pill-dark" id="micBtn" title="点一下开始录音，再点结束">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7" />
+            </svg>
+            语音
+          </button>
+          <span class="ctag">优化版</span>
+          <button class="send-circle" id="sendBtn" title="发送">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12l16-8-6 16-3.5-6.5L4 12z" />
+            </svg>
+          </button>
+        </div>
+        <div class="hint" id="hint"></div>
       </div>
-      <button class="send" id="sendBtn" title="发送">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 12l16-8-6 16-3.5-6.5L4 12z" />
-        </svg>
-      </button>
     </div>
-  </section>
-</main>
+  </main>
 </div><!-- /#app -->
 
 <section class="hero-landing" id="heroLanding">

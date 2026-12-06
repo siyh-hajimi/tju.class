@@ -410,6 +410,10 @@ async function submit(payload) {
     });
     renderResults(holder, data.results, isAudio);
     updateLatency(data.results[data.results.length - 1]);
+    const first = data.results[0] || {};
+    const userText = payload.text || first.asr_text || "";
+    const aiText = first.display_text || first.reply || "";
+    recordTurn(userText, aiText);
   } catch (e) {
     renderError(holder, e.message);
   } finally {
@@ -534,6 +538,120 @@ function bindHero() {
   $("heroInput").focus();
 }
 
+
+/* ---------------------------------------------------------- 会话历史（本地） */
+const HIST = { items: [], key: "eq-history-v1" };
+
+function loadHistory() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(HIST.key) || "[]");
+    HIST.items = Array.isArray(raw) ? raw : [];
+  } catch (e) {
+    HIST.items = [];
+  }
+}
+
+function saveHistory() {
+  try {
+    localStorage.setItem(HIST.key, JSON.stringify(HIST.items.slice(0, 40)));
+  } catch (e) {
+    /* 存不下就算了，不影响对话 */
+  }
+}
+
+function currentEntry() {
+  return HIST.items.find((x) => x.id === STATE.session);
+}
+
+function recordTurn(userText, aiText) {
+  let e = currentEntry();
+  if (!e) {
+    e = { id: STATE.session, ts: Date.now(), title: String(userText || "新对话").slice(0, 26), msgs: [] };
+    HIST.items.unshift(e);
+  }
+  if (userText) e.msgs.push({ r: "user", t: userText });
+  if (aiText) e.msgs.push({ r: "ai", t: aiText });
+  e.ts = Date.now();
+  saveHistory();
+  renderHistory();
+}
+
+function dayLabel(ts) {
+  const d = new Date(ts);
+  const now = new Date();
+  const same = (a, b) => a.toDateString() === b.toDateString();
+  if (same(d, now)) return "今天";
+  const y = new Date(now);
+  y.setDate(now.getDate() - 1);
+  if (same(d, y)) return "昨天";
+  const p2 = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
+}
+
+function renderHistory() {
+  const box = $("history");
+  if (!box) return;
+  if (!HIST.items.length) {
+    box.innerHTML = '<div class="history-empty">还没有对话记录。<br>说第一句话就会出现在这里。</div>';
+    return;
+  }
+  const sorted = HIST.items.slice().sort((a, b) => b.ts - a.ts);
+  let html = "";
+  let last = "";
+  sorted.forEach((it) => {
+    const g = dayLabel(it.ts);
+    if (g !== last) {
+      html += '<div class="hgroup">' + g + "</div>";
+      last = g;
+    }
+    html +=
+      '<button class="hitem' + (it.id === STATE.session ? " active" : "") +
+      '" data-id="' + escapeHtml(it.id) + '">' + escapeHtml(it.title || "未命名对话") + "</button>";
+  });
+  box.innerHTML = html;
+}
+
+function appendSimpleAI(text) {
+  const el = document.createElement("div");
+  el.className = "msg ai";
+  el.innerHTML =
+    '<div class="avatar">' + AI_ICON + "</div>" +
+    '<div class="bubble"><p class="reply">' + escapeHtml(text) + "</p></div>";
+  $("chat").appendChild(el);
+}
+
+function openSession(id) {
+  const e = HIST.items.find((x) => x.id === id);
+  if (!e) return;
+  if (STATE.busy) return;
+  STATE.session = id;
+  renderHistory();
+  const chat = $("chat");
+  chat.innerHTML = "";
+  e.msgs.forEach((m) => {
+    if (m.r === "user") {
+      const el = document.createElement("div");
+      el.className = "msg user";
+      el.innerHTML = '<div class="avatar">我</div><div class="bubble"><p class="reply">' + escapeHtml(m.t) + "</p></div>";
+      chat.appendChild(el);
+    } else {
+      appendSimpleAI(m.t);
+    }
+  });
+  scrollDown();
+}
+
+function newChat() {
+  if (STATE.busy) return;
+  STATE.session = "web-" + Math.random().toString(36).slice(2, 8);
+  $("chat").innerHTML = STATE.welcomeHTML;
+  fillSamples();
+  $("latEmpty").hidden = false;
+  $("latBody").hidden = true;
+  renderHistory();
+  $("input").focus();
+}
+
 /* ---------------------------------------------------------- 初始化 */
 function bind() {
   $("sendBtn").onclick = () => {
@@ -603,6 +721,12 @@ function bind() {
     if (e.key === "Escape" && !$("keyModal").hidden) closeKeyModal();
   });
 
+  $("newChat").onclick = newChat;
+  $("history").addEventListener("click", (e) => {
+    const item = e.target.closest(".hitem");
+    if (item && item.dataset.id) openSession(item.dataset.id);
+  });
+
   $("resetBtn").onclick = async () => {
     try {
       await api("/api/reset", {});
@@ -632,6 +756,8 @@ function bind() {
   STATE.welcomeHTML = $("chat").innerHTML; // 连示例句子一起存，清空后能还原
   bind();
   bindHero();
+  loadHistory();
+  renderHistory();
 
   try {
     STATE.status = await api("/api/status");
