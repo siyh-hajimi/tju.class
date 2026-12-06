@@ -873,12 +873,13 @@ body.is-landing #app { opacity: 0; pointer-events: none; }
 /* 顶部导航 */
 .hero-nav {
   position: relative; z-index: 2;
-  display: flex; align-items: center; justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   gap: 16px;
   padding: 26px 44px;
 }
-.hero-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; letter-spacing: 0.02em; }
-.hero-brand b { font-weight: 600; }
+.hero-brand { display: flex; align-items: center; justify-self: start; }
 .hero-mark {
   width: 32px; height: 32px;
   border-radius: 10px;
@@ -888,7 +889,22 @@ body.is-landing #app { opacity: 0; pointer-events: none; }
   backdrop-filter: blur(8px);
 }
 .hero-mark svg { width: 17px; height: 17px; }
-.hero-links { display: flex; gap: 28px; font-size: 13.5px; color: rgba(255, 255, 255, 0.82); }
+.hero-links {
+  display: flex;
+  gap: 38px;
+  justify-self: center;
+  font-size: 15px;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.86);
+  white-space: nowrap;
+}
+
+.hero-right {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  justify-self: end;
+}
 .hero-cta {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 10px 18px;
@@ -929,10 +945,11 @@ body.is-landing #app { opacity: 0; pointer-events: none; }
 
 .hero-title {
   margin: 0;
-  font-size: clamp(38px, 5.6vw, 76px);
+  font-size: clamp(40px, 6.2vw, 88px);
   font-weight: 300;
   line-height: 1.14;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
   text-shadow: 0 6px 40px rgba(10, 40, 100, 0.35);
 }
 .hero-orb {
@@ -1022,17 +1039,45 @@ body.is-landing #app { opacity: 0; pointer-events: none; }
 .hero-hint.show { max-height: 26px; padding-bottom: 8px; }
 
 .hero-foot {
-  display: flex; align-items: center; gap: 12px;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.74);
   margin-top: 4px;
 }
 .hero-foot i { width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, 0.5); }
 
+/* 按压反馈：磨砂质感要"按得下去" */
+.hero-send,
+.hero-icon,
+.hero-cta,
+.hero-key,
+.chip {
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.4),
+              background 0.18s ease,
+              box-shadow 0.2s ease,
+              border-color 0.18s ease;
+  will-change: transform;
+}
+.hero-send:active {
+  transform: scale(0.88);
+  box-shadow: 0 3px 10px -8px rgba(6, 20, 50, 0.9);
+  background: #0a1730;
+}
+.hero-icon:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.32); }
+.chip:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.3); }
+.hero-cta:active { transform: scale(0.95); background: #0a1730; }
+.hero-key:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.26); }
+
+.hero-box:focus-within { transform: translateY(-1px); }
+#heroInput:focus { caret-color: #cfe4ff; }
+
 @media (max-width: 720px) {
   .hero-nav { padding: 18px 20px; }
   .hero-links { display: none; }
-  .hero-title { font-size: clamp(32px, 8.6vw, 44px); }
+  .hero-title { font-size: clamp(26px, 8.6vw, 44px); white-space: normal; }
   .hero-main { gap: 16px; padding-bottom: 28px; }
   .hero-foot { display: none; }
   .hero-box { padding: 8px; border-radius: 20px; }

@@ -467,9 +467,10 @@ function heroEnter(payload) {
   hero.classList.add("is-leaving");
   // 立刻开始淡入对话界面，形成交叉淡化；请求也立刻发出，不等动画
   document.body.classList.remove("is-landing");
-  submit(payload);
+  if (payload) submit(payload);
   setTimeout(() => {
     hero.hidden = true;
+    if (!payload) $("input").focus();
   }, 420);
 }
 
@@ -517,7 +518,11 @@ function bindHero() {
     e.preventDefault();
     heroSubmit();
   });
-  $("heroCta").onclick = () => $("heroInput").focus();
+  $("heroCta").onclick = () => {
+    const v = $("heroInput").value.trim();
+    // 输入框有内容就直接发出去；空的就直接进入对话界面
+    heroEnter(v ? { text: v } : null);
+  };
   $("heroKey").onclick = openKeyModal;
   $("heroMic").onclick = heroMicClick;
   $("heroChips").addEventListener("click", (e) => {
