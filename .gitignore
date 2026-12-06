@@ -14,3 +14,8 @@ build/
 dist/
 *.spec
 _hello*
+.appprofile/
+_lt2.exe
+_test_launcher.exe
+_edgetest.exe
+_edge_test.txt
