@@ -1536,13 +1536,6 @@ body {
   border-color: rgba(20, 22, 26, 0.14);
   box-shadow: 0 30px 70px -34px rgba(20, 28, 45, 0.45), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
-.ctip {
-  display: flex; align-items: center; gap: 6px;
-  font-size: 11px;
-  color: var(--muted);
-  margin-bottom: 6px;
-}
-.ctip svg { width: 11px; height: 11px; opacity: 0.7; }
 
 #input {
   width: 100%;
@@ -1578,17 +1571,9 @@ body {
 .pill-dark svg { width: 14px; height: 14px; }
 .pill-dark.recording { background: #e0603c; animation: pulse 1.4s infinite; }
 
-.ctag {
-  margin-left: auto;
-  font-size: 11px;
-  color: var(--muted);
-  padding: 5px 11px;
-  border-radius: 999px;
-  border: 1px solid rgba(15, 20, 30, 0.09);
-  background: rgba(255, 255, 255, 0.7);
-}
 
 .send-circle {
+  margin-left: auto;
   width: 40px; height: 40px;
   border-radius: 50%;
   border: none;
