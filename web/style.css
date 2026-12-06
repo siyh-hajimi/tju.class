@@ -1724,9 +1724,9 @@ body {
 
 /* 空态字号按参考图比例放大 */
 .welcome-mark {
-  width: 48px;
-  height: 48px;
-  margin: 0 auto 22px;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 18px;
   border-radius: 17px;
   display: grid;
   place-items: center;
@@ -1734,7 +1734,7 @@ body {
   color: #fff;
   box-shadow: 0 16px 34px -16px rgba(15, 20, 30, 0.55);
 }
-.welcome-mark svg { width: 23px; height: 23px; }
+.welcome-mark svg { width: 19px; height: 19px; }
 
 @media (max-width: 900px) {
     .welcome-mark { width: 46px; height: 46px; margin-bottom: 20px; }
@@ -1743,9 +1743,9 @@ body {
 /* 空态文案：字号随窗口放大，两行同一字重 */
 .welcome-line {
   margin: 0;
-  font-size: clamp(24px, 2.9vw, 44px);
+  font-size: clamp(20px, 2.1vw, 32px);
   font-weight: 700;
-  line-height: 1.42;
+  line-height: 1.45;
   letter-spacing: -0.02em;
   color: #1b2434;
   max-width: none;
@@ -1754,5 +1754,5 @@ body {
   color: #4a576b;
 }
 @media (max-width: 900px) {
-  .welcome-line { font-size: 24px; }
+  .welcome-line { font-size: 20px; }
 }
