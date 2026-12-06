@@ -539,6 +539,85 @@ function bindHero() {
 }
 
 
+
+/* ---------------------------------------------------------- 标题解码动画 */
+const DECODE_POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ!<>-_\\/[]{}=+*^?#$%&@";
+const DECODE_SCRAMBLE_MS = 55;   // 乱跳的刷新间隔
+const DECODE_START = 420;        // 先纯乱跳多久，再开始锁定
+const DECODE_STEP = 45;          // 每 45ms 锁定一个字符（想更快就调小）
+
+function initTitleDecode() {
+  const el = $("heroTitle");
+  if (!el) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const build = () => {
+    const parts = [{ t: "To Say" }, { orb: true }, { t: "Anything" }];
+    el.innerHTML = "";
+    const slots = [];
+    const textIdx = [];
+
+    parts.forEach((part) => {
+      if (part.orb) {
+        const s = document.createElement("span");
+        s.className = "tchar tchar-orb";
+        s.innerHTML = '<span class="hero-orb" aria-hidden="true"></span>';
+        el.appendChild(s);
+        slots.push(s);
+        return;
+      }
+      Array.from(part.t).forEach((ch) => {
+        const s = document.createElement("span");
+        s.className = "tchar";
+        s.textContent = ch;
+        s.dataset.ch = ch;
+        el.appendChild(s);
+        textIdx.push(slots.length);
+        slots.push(s);
+      });
+    });
+
+    // 量一次自然宽度，换算成 em：字号随窗口变，宽度跟着缩放，不会跳
+    const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+    const widths = slots.map((s) => s.getBoundingClientRect().width / fs);
+    slots.forEach((s, i) => {
+      s.style.width = widths[i].toFixed(4) + "em";
+      s.style.textAlign = "center";
+    });
+
+    const pick = () => DECODE_POOL[Math.floor(Math.random() * DECODE_POOL.length)];
+    textIdx.forEach((i) => { slots[i].textContent = pick(); });
+
+    let locked = 0;
+    const scramble = setInterval(() => {
+      for (let k = locked; k < textIdx.length; k++) {
+        slots[textIdx[k]].textContent = pick();
+      }
+    }, DECODE_SCRAMBLE_MS);
+
+    setTimeout(() => {
+      const lock = setInterval(() => {
+        if (locked >= textIdx.length) {
+          clearInterval(lock);
+          clearInterval(scramble);
+          el.classList.add("decoded");
+          return;
+        }
+        const s = slots[textIdx[locked]];
+        s.textContent = s.dataset.ch;
+        s.classList.add("locked");
+        locked++;
+      }, DECODE_STEP);
+    }, DECODE_START);
+  };
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(build).catch(build);
+  } else {
+    build();
+  }
+}
+
 /* ---------------------------------------------------------- 会话历史（本地） */
 const HIST = { items: [], key: "eq-history-v1" };
 
@@ -758,6 +837,7 @@ function bind() {
   bindHero();
   loadHistory();
   renderHistory();
+  initTitleDecode();
 
   try {
     STATE.status = await api("/api/status");
