@@ -266,7 +266,8 @@ python src\voice_audition.py
 ├─ .env                  可选：Key（网页端勾"记住"才会写入，默认空）
 ├─ prompts\
 │   ├─ baseline.txt      对照组默认提示词（冻结）
-│   └─ optimized.txt     实验组：成员3《05_最终提示词_v2》原文，不要手改
+│   ├─ optimized.txt     实验组：成员3 v2 + 五条修订（规则 3/8/10，新增 15/16）
+│   └─ optimized_v2_original.txt  成员3 原始 v2，留作溯源与对比
 ├─ src\
 │   ├─ asr.py            听：音频 -> 文本 + 情绪
 │   ├─ llm.py            想：文本 -> 回复

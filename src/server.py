@@ -172,6 +172,8 @@ def shape(rec):
         "asr_emotion": inp.get("asr_emotion"),
         "emotion_source": inp.get("emotion_source"),
         "tts_text": (rec.get("tts") or {}).get("tts_text"),
+        # 展示用清洗后的文本：所见即所听，避免屏幕上"一句一断"
+        "display_text": (rec.get("tts") or {}).get("tts_text") or llm["reply_text"],
         "latency": rec["latency_ms"],
         "audio_url": audio_url,
         "prompt_sha1": rec["prompt"].get("sha1"),

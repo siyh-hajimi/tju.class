@@ -254,7 +254,7 @@ function variantEl(r) {
 
   const p = document.createElement("p");
   p.className = "reply";
-  p.textContent = r.reply || "";
+  p.textContent = r.display_text || r.reply || "";
   wrap.appendChild(p);
 
   const foot = document.createElement("div");
