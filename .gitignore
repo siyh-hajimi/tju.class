@@ -7,3 +7,10 @@ eval/
 __pycache__/
 *.log
 .DS_Store
+启动日志.txt
+.tmp/
+.pylibs/
+build/
+dist/
+*.spec
+_hello*

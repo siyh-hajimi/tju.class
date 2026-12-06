@@ -3,9 +3,25 @@
 import hashlib
 import json
 import os
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+
+def _resolve_root():
+    """打包成 exe 后，资源可能在 _MEIPASS 里，也可能放在 exe 同级目录。
+
+    规则：exe 旁边如果有 config.json，就用外部目录（这样还能改提示词）；
+    否则用打包进来的副本。
+    """
+    if getattr(sys, "frozen", False):
+        exe_dir = Path(sys.executable).resolve().parent
+        if (exe_dir / "config.json").exists():
+            return exe_dir
+        return Path(getattr(sys, "_MEIPASS", exe_dir))
+    return Path(__file__).resolve().parents[1]
+
+
+ROOT = _resolve_root()
 RUNS_DIR = ROOT / "runs"
 AUDIO_IN = ROOT / "audio" / "input"
 AUDIO_OUT = ROOT / "audio" / "output"

@@ -27,10 +27,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import config as appconfig  # noqa: E402
+
+ROOT = appconfig.ROOT
 import record as recorder  # noqa: E402
 from pipeline import EMOTION_ZH, Pipeline  # noqa: E402
 
@@ -412,14 +413,14 @@ def bind_server(host, ports):
     raise OSError("没有可用端口（%s 全被占用）：%s" % (list(ports), last))
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description="高情商语音对话交互平台")
     ap.add_argument("--port", type=int, default=None,
                     help="指定端口；不给就自动从 8765 往后找一个空着的")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--mock", action="store_true", help="强制离线模拟")
     ap.add_argument("--open", action="store_true", help="启动后自动打开浏览器")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     if args.mock:
         PIPE.mock = True

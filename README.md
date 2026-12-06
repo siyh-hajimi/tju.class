@@ -82,8 +82,23 @@ python src\run_one.py --audio audio\input\demo.wav --mode both --play
 
 ## 3.5 交互平台（答辩用这个）
 
-**最省事的方式：双击项目根目录的 `启动平台.bat`。**
-它会自己找 Python、启动服务、并把浏览器打开。关掉那个黑窗口就等于停止服务。
+**最省事的方式：双击项目根目录的 `启动平台.exe`。**
+自动找 Python、启动服务、打开浏览器，**不弹黑窗口**。关掉浏览器标签页即可（服务在后台，可到任务管理器结束 python.exe）。
+
+- 它只是个启动器（6 KB），**需要本机装有 Python**；没装会弹窗提示
+- 启动失败时会在同目录写 `启动日志.txt`，记录找到的解释器路径和报错
+- 想重新编译（Windows 自带 C# 编译器即可，不用装任何东西）：
+
+```bat
+csc /target:winexe /r:System.Windows.Forms.dll /out:启动平台.exe tools\launcher.cs
+```
+
+> 想要**不依赖 Python 的单文件 exe**，用 PyInstaller：
+> `pip install pyinstaller`，然后
+> `pyinstaller --onefile --noconsole --add-data "src;src" --add-data "web;web" --add-data "prompts;prompts" --add-data "config.json;." app.py`
+> 打包产物在 `dist\`（约 15–25 MB）。`app.py` 已写好在根目录，`config.py` 会自动判断是从包里还是从 exe 同级目录读资源。
+
+另一个备选：双击 `启动平台.bat`（会保留一个黑窗口，方便看报错）。
 
 习惯命令行的话：
 
