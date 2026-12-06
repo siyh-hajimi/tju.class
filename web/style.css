@@ -1719,3 +1719,33 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hero-blob { animation: none; }
 }
+
+/* ============================================================
+   空态：整块居中两行字
+   ============================================================ */
+.chat {
+  display: flex;
+  flex-direction: column;
+}
+.welcome {
+  margin: auto;
+  max-width: none;
+  padding: 12px 24px;
+  text-align: center;
+  animation: rise 0.5s ease both;
+}
+.welcome-line {
+  margin: 0;
+  font-size: clamp(22px, 2.3vw, 32px);
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  color: #2b3a55;
+}
+.welcome-line-2 {
+  color: #60708b;
+  font-weight: 500;
+}
+@media (max-width: 900px) {
+  .welcome-line { font-size: 22px; }
+}
