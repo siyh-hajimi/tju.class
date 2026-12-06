@@ -23,6 +23,9 @@
     "dimensions": ["接住情绪", "不说教", "弄清需求", "建议得当", "口语可朗读"],
     "scale": 5
   },
+  "ui": {
+    "profiles": ["optimized_emo"]
+  },
   "profiles": {
     "baseline": {
       "desc": "对照组：默认提示词（定版后不许再改）",
@@ -37,7 +40,7 @@
       "inject_emotion": false
     },
     "optimized_emo": {
-      "desc": "进阶⑤实验组：与 optimized 只差一项——附带【语音情绪】线索",
+      "desc": "规则 v2 + 语音情绪（与 optimized 只差情绪注入一项）",
       "prompt": "prompts/optimized.txt",
       "voice": "Cherry",
       "inject_emotion": true

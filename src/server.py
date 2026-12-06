@@ -244,6 +244,9 @@ def status():
             k: {"desc": v.get("desc", ""), "voice": v.get("voice", "")}
             for k, v in CFG["profiles"].items()
         },
+        # 界面上展示哪几个版本（config.ui.profiles）；批量评测仍可用全部 profile
+        "ui_profiles": CFG.get("ui", {}).get("profiles")
+        or list(CFG["profiles"].keys()),
         "temperature": CFG["llm"]["temperature"],
         "max_tokens": CFG["llm"]["max_tokens"],
         "dimensions": CFG.get("eval", {}).get("dimensions", []),

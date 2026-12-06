@@ -18,13 +18,13 @@ const STATE = {
 
 const MODE_LABEL = {
   baseline: "基线版",
-  optimized: "优化版",
-  optimized_emo: "情绪注入版",
+  optimized: "规则 v2 版",
+  optimized_emo: "优化版",
 };
 const MODE_TAG = {
   baseline: "默认提示词",
-  optimized: "规则 v2",
-  optimized_emo: "含语音情绪",
+  optimized: "仅提示词",
+  optimized_emo: "规则 v2 + 语音情绪",
 };
 
 const SAMPLES = [
@@ -158,10 +158,18 @@ async function clearKey() {
   }
 }
 
+function visibleModes() {
+  const p = STATE.status.ui_profiles;
+  return p && p.length ? p : Object.keys(STATE.status.profiles);
+}
+
 function renderModes() {
   const list = $("modeList");
   list.innerHTML = "";
-  ["baseline", "optimized", "optimized_emo"].forEach((key) => {
+  const keys = visibleModes();
+  // 先把当前模式对齐到可见列表，再渲染，否则会出现"一张卡都没选中"
+  if (!keys.includes(STATE.mode) && keys.length) STATE.mode = keys[0];
+  keys.forEach((key) => {
     const p = STATE.status.profiles[key];
     if (!p) return;
     const btn = document.createElement("button");
@@ -169,8 +177,8 @@ function renderModes() {
     btn.className = "mode" + (!STATE.compare && STATE.mode === key ? " active" : "");
     btn.dataset.mode = key;
     btn.innerHTML =
-      '<span class="mode-main"><b>' + MODE_LABEL[key] + "</b><small>" +
-      escapeHtml(MODE_TAG[key] + " · " + (p.voice || "")) +
+      '<span class="mode-main"><b>' + (MODE_LABEL[key] || key) + "</b><small>" +
+      escapeHtml(MODE_TAG[key] || (p.desc || "")) +
       '</small></span><i class="tick">✓</i>';
     btn.onclick = () => {
       STATE.mode = key;
@@ -180,6 +188,14 @@ function renderModes() {
     };
     list.appendChild(btn);
   });
+
+  // 只剩一个版本时，"双版本对比"没有意义，整行藏掉
+  const row = $("compareToggle").closest(".switch-row");
+  if (row) row.style.display = keys.length > 1 ? "" : "none";
+  if (keys.length < 2) {
+    STATE.compare = false;
+    $("compareToggle").checked = false;
+  }
 }
 
 function renderConfig() {

@@ -54,7 +54,11 @@ def clean_for_tts(text):
     t = re.sub(r"^\s*[-*•·]\s*", "", t, flags=re.M)  # 去行首列表符号
     t = re.sub(r"[ \t]+", " ", t)
     t = re.sub(r"\s*\n+\s*", "", t)                  # 换行直接吃掉
-    return t.strip().strip('"“”').strip()
+    t = t.strip()
+    # 只有整段被引号包住时才去掉外层引号；否则会把句首的“吃掉，剩下半截引号
+    if len(t) >= 2 and t[0] in "“「\"" and t[-1] in "”」\"":
+        t = t[1:-1].strip()
+    return t
 
 
 class Pipeline:
