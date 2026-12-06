@@ -454,6 +454,76 @@ async function toggleMic() {
   }
 }
 
+
+/* ---------------------------------------------------------- 磁吸按钮 */
+function initMagneticButton(btn) {
+  if (!btn) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+  const RADIUS = 80;   // 鼠标进入按钮外 80px 就开始吸
+  const RATIO = 0.3;   // 偏移量 = 距离的 30%
+  const MAX = 12;      // 最多偏 12px
+
+  let cur = { x: 0, y: 0 };
+  let press = false;
+  let active = false;
+  let raf = null;
+
+  const apply = (spring) => {
+    btn.style.transition = spring
+      ? "transform 0.62s cubic-bezier(0.34, 1.56, 0.64, 1)"
+      : "transform 0.14s ease-out";
+    btn.style.transform =
+      "translate3d(" + cur.x.toFixed(2) + "px," + cur.y.toFixed(2) + "px,0) scale(" +
+      (press ? 0.94 : 1) + ")";
+  };
+
+  const release = () => {
+    if (!active && cur.x === 0 && cur.y === 0) return;
+    active = false;
+    cur = { x: 0, y: 0 };
+    apply(true);
+  };
+
+  const onMove = (e) => {
+    const r = btn.getBoundingClientRect();
+    // 抵消当前位移，拿到未变形的原始位置，避免自我反馈抖动
+    const left = r.left - cur.x;
+    const top = r.top - cur.y;
+    const cx = left + r.width / 2;
+    const cy = top + r.height / 2;
+    const nx = Math.max(left, Math.min(e.clientX, left + r.width));
+    const ny = Math.max(top, Math.min(e.clientY, top + r.height));
+    const edge = Math.hypot(e.clientX - nx, e.clientY - ny);
+
+    if (edge > RADIUS) {
+      release();
+      return;
+    }
+
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    const dist = Math.hypot(dx, dy) || 1;
+    const mag = Math.min(dist * RATIO, MAX);
+    cur = { x: (dx / dist) * mag, y: (dy / dist) * mag };
+    active = true;
+    apply(false);
+  };
+
+  window.addEventListener("mousemove", (e) => {
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => onMove(e));
+  }, { passive: true });
+  window.addEventListener("scroll", release, { passive: true });
+  window.addEventListener("resize", release);
+  document.addEventListener("mouseleave", release);
+
+  btn.addEventListener("pointerdown", () => { press = true; apply(false); });
+  btn.addEventListener("pointerup", () => { press = false; apply(false); });
+  btn.addEventListener("pointerleave", () => { press = false; });
+}
+
 /* ---------------------------------------------------------- 首屏 */
 const HERO = { recording: false, timer: null, start: 0, leaving: false };
 
@@ -522,6 +592,7 @@ function bindHero() {
     e.preventDefault();
     heroSubmit();
   });
+  initMagneticButton($("heroCta"));
   $("heroCta").onclick = () => {
     const v = $("heroInput").value.trim();
     // 输入框有内容就直接发出去；空的就直接进入对话界面
