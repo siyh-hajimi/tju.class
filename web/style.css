@@ -1749,3 +1749,33 @@ body {
 @media (max-width: 900px) {
   .welcome-line { font-size: 22px; }
 }
+
+
+/* 空态字号按参考图比例放大 */
+.welcome-mark {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 26px;
+  border-radius: 17px;
+  display: grid;
+  place-items: center;
+  background: #14161a;
+  color: #fff;
+  box-shadow: 0 16px 34px -16px rgba(15, 20, 30, 0.55);
+}
+.welcome-mark svg { width: 27px; height: 27px; }
+
+.welcome-line {
+  font-size: clamp(28px, 3.4vw, 54px);
+  font-weight: 700;
+  line-height: 1.38;
+  letter-spacing: -0.02em;
+  color: #1b2434;
+}
+.welcome-line-2 {
+  color: #4a576b;
+}
+@media (max-width: 900px) {
+  .welcome-line { font-size: 28px; }
+  .welcome-mark { width: 46px; height: 46px; margin-bottom: 20px; }
+}
